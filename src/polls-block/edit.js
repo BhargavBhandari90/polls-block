@@ -1,4 +1,5 @@
 import { __ } from '@wordpress/i18n';
+import { date } from '@wordpress/date';
 import { useEffect } from '@wordpress/element';
 import {
 	useBlockProps,
@@ -7,6 +8,7 @@ import {
 } from '@wordpress/block-editor';
 import {
 	Button,
+	DateTimePicker,
 	PanelBody,
 	TextControl,
 	ToggleControl,
@@ -15,7 +17,7 @@ import { plus, closeSmall } from '@wordpress/icons';
 import './editor.scss';
 
 export default function Edit( { attributes, setAttributes, clientId } ) {
-	const { question, options, blockId, allowAnonymous } = attributes;
+	const { question, options, blockId, allowAnonymous, endDate } = attributes;
 	// const [ allowAnonymous, setAllowAnonymous ] = useState( false );
 
 	// Set a unique blockId if not already set.
@@ -57,6 +59,34 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							setAttributes( { allowAnonymous: val } );
 						} }
 					/>
+					<ToggleControl
+						__nextHasNoMarginBottom
+						checked={ !! endDate }
+						label={ __( 'Set an end date', 'polls-block' ) }
+						help={ __(
+							'Voting closes at this time, in the timezone of your site.',
+							'polls-block'
+						) }
+						onChange={ ( val ) => {
+							// Start with one week from now, in the site's timezone.
+							setAttributes( {
+								endDate: val
+									? date(
+											'Y-m-d\\TH:i:s',
+											Date.now() + 7 * 24 * 60 * 60 * 1000
+									  )
+									: '',
+							} );
+						} }
+					/>
+					{ endDate && (
+						<DateTimePicker
+							currentDate={ endDate }
+							onChange={ ( val ) =>
+								setAttributes( { endDate: val || '' } )
+							}
+						/>
+					) }
 				</PanelBody>
 			</InspectorControls>
 			<div className="poll-block-editor">

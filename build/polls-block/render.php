@@ -52,7 +52,9 @@ $context['userVoted']      = btwp_polls_is_user_voted( md5( $attributes['blockId
 $context['userSelection']  = btwp_polls_user_selection( $is_user_voted, $attributes['allowAnonymous'], md5( $attributes['blockId'] ), $context['postId'] );
 $context['isLoggedIn']     = is_user_logged_in();
 $context['allowAnonymous'] = $attributes['allowAnonymous'];
-$context['canUserVote']    = btwp_polls_can_user_vote( $attributes['allowAnonymous'] );
+$context['pollClosed']     = btwp_polls_is_poll_closed( $attributes['endDate'] );
+$context['endTime']        = ! empty( $attributes['endDate'] ) ? (int) get_gmt_from_date( $attributes['endDate'], 'U' ) : 0;
+$context['canUserVote']    = ! $context['pollClosed'] && btwp_polls_can_user_vote( $attributes['allowAnonymous'] );
 $context['userSesstionId'] = isset( $_COOKIE['poll_anonymous_user_id'] ) ? sanitize_text_field( wp_unslash( $_COOKIE['poll_anonymous_user_id'] ) ) : '';
 
 wp_interactivity_state(
@@ -99,9 +101,25 @@ wp_enqueue_style( 'dashicons' );
 	<div class="poll-footer">
 		<div class="total-votes">
 			<span data-wp-text="state.totalVoteCount"></span> <?php echo wp_kses_data( _n( 'vote', 'votes', $context['totalVotes'], 'polls-block' ) ); ?>
+			<?php if ( $context['endTime'] ) : ?>
+				<div class="poll-end-date" data-wp-class--hidden="context.pollClosed">
+					<?php
+					echo esc_html(
+						sprintf(
+							/* translators: %s: date and time when voting ends */
+							__( 'Voting ends on %s', 'polls-block' ),
+							wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $context['endTime'] )
+						)
+					);
+					?>
+				</div>
+			<?php endif; ?>
+		</div>
+		<div class="user-message" data-wp-class--hidden="!context.pollClosed">
+			<?php esc_html_e( 'This poll is closed.', 'polls-block' ); ?>
 		</div>
 		<?php if ( ! is_user_logged_in() ) : ?>
-			<div class="user-message" data-wp-class--hidden="context.userVoted">
+			<div class="user-message" data-wp-class--hidden="context.userVoted" data-wp-bind--hidden="context.pollClosed">
 				<?php
 				if ( $attributes['allowAnonymous'] ) {
 					esc_html_e( 'Guest voting is enabled - no login required.', 'polls-block' );
