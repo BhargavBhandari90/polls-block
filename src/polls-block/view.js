@@ -20,6 +20,13 @@ const { state } = store( 'buntywp-polls', {
 				return;
 			}
 
+			// The poll may have ended while the page was open.
+			if ( context.endTime && Date.now() >= context.endTime * 1000 ) {
+				context.pollClosed = true;
+				context.canUserVote = false;
+				return;
+			}
+
 			const index = context.item.id;
 			context.options[ index ].votes =
 				( context.options[ index ].votes || 0 ) + 1;
@@ -69,8 +76,18 @@ function saveVoteToServer( context ) {
 		} ),
 	} )
 		.then( ( response ) => response.json() )
-		.then( () => {
-			// Vote sucessful.
+		.then( ( result ) => {
+			if ( result.success !== false ) {
+				return;
+			}
+
+			// The server refused the vote, because the poll is closed.
+			context.options[ context.userSelection ].votes--;
+			context.totalVotes--;
+			context.userSelection = '';
+			context.userVoted = false;
+			context.canUserVote = false;
+			context.pollClosed = true;
 		} )
 		.catch( ( error ) => {
 			// eslint-disable-next-line no-console

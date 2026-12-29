@@ -92,6 +92,16 @@ function btwp_polls_handle_poll_vote() {
 	$block_id = $contex['blockId'];
 	$meta_key = 'poll-' . md5( $block_id );
 
+	if ( btwp_polls_is_poll_closed( btwp_polls_get_end_date( $post_id, $block_id ) ) ) {
+		wp_send_json_error(
+			array(
+				'message' => esc_html__( 'This poll is closed.', 'polls-block' ),
+			),
+			403
+		);
+		return;
+	}
+
 	update_post_meta( $post_id, $meta_key, $contex );
 
 	if ( ! is_user_logged_in() && $allow_nonymous ) {

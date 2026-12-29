@@ -55,6 +55,10 @@
 		"allowAnonymous": {
 			"type": "boolean",
 			"default": false
+		},
+		"endDate": {
+			"type": "string",
+			"default": ""
 		}
 	},
 	"textdomain": "polls-block",

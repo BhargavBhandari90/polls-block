@@ -138,3 +138,47 @@ function btwp_polls_user_selection( $user_selection = '', $allow_anonymous = fal
 
 	return $user_selection;
 }
+
+/**
+ * Check if a poll is closed.
+ *
+ * @param string $end_date End date and time of the poll, in the site's timezone. Empty if it has none.
+ *
+ * @return bool True if the end date has passed, false otherwise.
+ */
+function btwp_polls_is_poll_closed( $end_date = '' ) {
+	return ! empty( $end_date ) && (int) get_gmt_from_date( $end_date, 'U' ) <= time();
+}
+
+/**
+ * Get the end date of a poll from the saved post.
+ *
+ * @param int    $post_id  The post ID containing the poll.
+ * @param string $block_id Unique ID of the poll block.
+ *
+ * @return string End date and time in the site's timezone, or an empty string if there is none.
+ */
+function btwp_polls_get_end_date( $post_id = 0, $block_id = '' ) {
+
+	// Votes for a revision are saved on its parent post.
+	$post_id   = absint( $post_id );
+	$parent_id = wp_is_post_revision( $post_id );
+	$blocks    = parse_blocks( get_post_field( 'post_content', $parent_id ? $parent_id : $post_id, 'raw' ) );
+
+	while ( ! empty( $blocks ) ) {
+		$block = array_shift( $blocks );
+
+		if (
+			'buntywp/polls-block' === $block['blockName']
+			&& isset( $block['attrs']['blockId'] )
+			&& $block_id === $block['attrs']['blockId']
+			&& ! empty( $block['attrs']['endDate'] )
+		) {
+			return $block['attrs']['endDate'];
+		}
+
+		$blocks = array_merge( $blocks, $block['innerBlocks'] );
+	}
+
+	return '';
+}
