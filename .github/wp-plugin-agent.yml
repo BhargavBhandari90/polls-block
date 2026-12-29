@@ -1,0 +1,6 @@
+plugin:
+  slug: polls-block
+  main_file: polls-block.php
+  version_constant: BTWP_POLLS_VERSION
+notify:
+  assignee: BhargavBhandari90
