@@ -2,7 +2,7 @@
 **Contributors:** [bhargavbhandari90](https://profiles.wordpress.org/bhargavbhandari90/)  
 **Donate link:** https://www.paypal.me/BnB90/20  
 **Tags:** block, polls, poll, voting, blocks  
-**Requires at least:** 6.6  
+**Requires at least:** 6.7  
 **Tested up to:** 7.2  
 **Stable tag:** 1.2.0  
 **Requires PHP:** 7.4  
