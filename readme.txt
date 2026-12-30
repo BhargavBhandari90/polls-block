@@ -2,7 +2,7 @@
 Contributors:      bhargavbhandari90, biliplugins
 Donate link:       https://www.paypal.me/BnB90/20
 Tags:              block, polls, poll, voting, blocks
-Requires at least: 6.6
+Requires at least: 6.7
 Tested up to:      7.2
 Stable tag:        1.2.0
 License:           GPL-2.0-or-later
