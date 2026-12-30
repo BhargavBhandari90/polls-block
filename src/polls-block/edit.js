@@ -5,6 +5,8 @@ import {
 	useBlockProps,
 	RichText,
 	InspectorControls,
+	MediaUpload,
+	MediaUploadCheck,
 } from '@wordpress/block-editor';
 import {
 	Button,
@@ -43,6 +45,20 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	const updateOptionText = ( index, value ) => {
 		const updatedOptions = options.map( ( option, i ) =>
 			i === index ? { ...option, option: value } : option
+		);
+		setAttributes( { options: updatedOptions } );
+	};
+
+	// Update option image. Without a media item, the image is removed.
+	const updateOptionImage = ( index, media ) => {
+		const updatedOptions = options.map( ( option, i ) =>
+			i === index
+				? {
+						...option,
+						imageUrl: media?.sizes?.thumbnail?.url || media?.url,
+						imageAlt: media?.alt,
+				  }
+				: option
 		);
 		setAttributes( { options: updatedOptions } );
 	};
@@ -131,6 +147,45 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 								label={ __( 'Add option', 'polls-block' ) }
 							/>
 						) }
+						<div className="poll-option-media">
+							{ option.imageUrl && (
+								<img
+									className="poll-option-image"
+									src={ option.imageUrl }
+									alt={ option.imageAlt || '' }
+								/>
+							) }
+							<MediaUploadCheck>
+								<MediaUpload
+									allowedTypes={ [ 'image' ] }
+									onSelect={ ( media ) =>
+										updateOptionImage( index, media )
+									}
+									render={ ( { open } ) => (
+										<Button variant="link" onClick={ open }>
+											{ option.imageUrl
+												? __(
+														'Replace image',
+														'polls-block'
+												  )
+												: __(
+														'Add image',
+														'polls-block'
+												  ) }
+										</Button>
+									) }
+								/>
+							</MediaUploadCheck>
+							{ option.imageUrl && (
+								<Button
+									variant="link"
+									isDestructive
+									onClick={ () => updateOptionImage( index ) }
+								>
+									{ __( 'Remove image', 'polls-block' ) }
+								</Button>
+							) }
+						</div>
 					</div>
 				) ) }
 			</div>
