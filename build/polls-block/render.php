@@ -45,6 +45,14 @@ if ( ! empty( $meta_context ) ) {
 	$context = $meta_context;
 }
 
+// Images always come from the block, because the saved votes don't have them.
+foreach ( array_keys( $context['options'] ) as $key ) {
+	$image_url = $attributes['options'][ $key ]['imageUrl'] ?? '';
+
+	$context['options'][ $key ]['imageUrl'] = $image_url ? esc_url_raw( $image_url ) : null;
+	$context['options'][ $key ]['imageAlt'] = $attributes['options'][ $key ]['imageAlt'] ?? '';
+}
+
 $is_user_voted = get_user_meta( get_current_user_id(), $meta_key, true );
 $is_user_voted = ! empty( $is_user_voted ) ? intval( $is_user_voted ) : 0;
 
@@ -85,7 +93,14 @@ wp_enqueue_style( 'dashicons' );
 		>
 			<div
 				class="poll-option-label"
+				data-wp-class--has-image="context.item.imageUrl"
 				data-wp-on--click="actions.toggleVote">
+				<img
+					class="poll-option-image"
+					data-wp-bind--src="context.item.imageUrl"
+					data-wp-bind--alt="context.item.imageAlt"
+					data-wp-class--hidden="!context.item.imageUrl"
+				/>
 				<span class="poll-option-text" data-wp-text="context.item.option"></span>
 				<span class="dashicons dashicons-yes" data-wp-class--hidden="actions.getUserSelection"></span>
 				<span class="poll-option-vote" data-wp-text="actions.getPercentage"></span>

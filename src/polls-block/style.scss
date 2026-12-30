@@ -21,6 +21,19 @@
     &:hover {
       background: #f0f0f0;
     }
+
+    &.has-image {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+  }
+
+  .poll-option-image {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 4px;
   }
 
   .poll-option.cantvote {

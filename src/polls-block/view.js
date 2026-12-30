@@ -72,7 +72,10 @@ function saveVoteToServer( context ) {
 		body: new URLSearchParams( {
 			action: 'save_poll_vote',
 			nonce: state.nonce,
-			context: JSON.stringify( context ),
+			// Leave out the images: the server takes them from the block.
+			context: JSON.stringify( context, ( key, value ) =>
+				[ 'imageUrl', 'imageAlt' ].includes( key ) ? undefined : value
+			),
 		} ),
 	} )
 		.then( ( response ) => response.json() )
