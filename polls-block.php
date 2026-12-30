@@ -136,3 +136,7 @@ add_action( 'wp_ajax_nopriv_save_poll_vote', 'btwp_polls_handle_poll_vote' );
 
 // Include files.
 require BTWP_POLLS_PATH . 'app/includes/common-functions.php';
+
+if ( is_admin() ) {
+	require BTWP_POLLS_PATH . 'app/includes/admin-polls.php';
+}
